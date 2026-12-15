@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>@yield('title', 'mEPROC') | CGSO Cagayan de Oro</title>
+
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5/theme.css" rel="stylesheet" />
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <style>
+        body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
+    </style>
+</head>
+
+<body class="bg-base-200">
+
+@php
+    use Illuminate\Support\Facades\Route;
+
+    // [label, route name, svg path]
+    $nav = [
+        'Main' => [
+            ['Dashboard', 'user.dashboard', 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10'],
+        ],
+        'Requests' => [
+            ['Create Purchase Request', 'user.pr.create', 'M12 5v14M5 12h14'],
+            ['My Purchase Requests', 'user.pr.index', 'M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v14l-3-2-2 2-2-2-2 2-2-2-3 2V6a2 2 0 012-2z'],
+            ['Track Status', 'user.pr.track', 'M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z'],
+        ],
+        'Planning' => [
+            ['PPMP / APP', 'user.ppmp.index', 'M9 17v-6m3 6V7m3 10v-4M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z'],
+        ],
+        'Receiving' => [
+            ['Deliveries & Inspection', 'user.deliveries.index', 'M20 7l-8-4-8 4m16 0v10l-8 4-8-4V7m16 0l-8 4m0 10V11M4 7l8 4'],
+            ['Supply Items Catalog', 'user.catalog.index', 'M4 6h16M4 12h16M4 18h16'],
+        ],
+    ];
+@endphp
+
+<div class="drawer lg:drawer-open">
+    <input id="user-drawer" type="checkbox" class="drawer-toggle" />
+
+    <div class="drawer-content flex flex-col min-h-screen">
+
+        <header class="navbar bg-base-100 border-b border-base-300 sticky top-0 z-20 px-4">
+            <div class="flex-none lg:hidden">
+                <label for="user-drawer" class="btn btn-square btn-ghost" aria-label="Open menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </label>
+            </div>
+
+            <div class="flex-1 px-2">
+                <div>
+                    <p class="font-semibold leading-tight">@yield('page_title', 'Dashboard')</p>
+                    <p class="text-xs text-base-content/60">{{ auth()->user()->office ?? 'Your Office' }}</p>
+                </div>
+            </div>
+
+            <div class="flex-none flex items-center gap-1">
+                <a href="{{ Route::has('user.pr.create') ? route('user.pr.create') : '#' }}" class="btn btn-primary btn-sm hidden sm:inline-flex">+ New PR</a>
+
+                <label class="swap swap-rotate btn btn-ghost btn-circle" aria-label="Toggle theme">
+                    <input type="checkbox" class="theme-controller" value="dark" />
+                    <svg class="swap-off w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4"/></svg>
+                    <svg class="swap-on w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                </label>
+
+                <div class="dropdown dropdown-end">
+                    <button tabindex="0" class="btn btn-ghost btn-circle indicator" aria-label="Notifications">
+                        <span class="indicator-item badge badge-error badge-xs"></span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/></svg>
+                    </button>
+                    <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow-lg border border-base-300 w-72 mt-2 z-30">
+                        <li class="menu-title">Notifications</li>
+                        <li><a>Your PR-2026-1179 was approved</a></li>
+                        <li><a>Delivery for PO-2026-0455 is ready for inspection</a></li>
+                    </ul>
+                </div>
+
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost gap-2 px-2">
+                        <div class="avatar avatar-placeholder">
+                            <div class="bg-secondary text-secondary-content w-8 rounded-full">
+                                <span class="text-xs">{{ strtoupper(substr(auth()->user()->name ?? 'US', 0, 2)) }}</span>
+                            </div>
+                        </div>
+                        <span class="hidden sm:block text-sm font-medium">{{ auth()->user()->name ?? 'End User' }}</span>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box shadow-lg border border-base-300 w-52 mt-2 z-30">
+                        <li><a>My Profile</a></li>
+                        <li><a>Change Password</a></li>
+                        <li>
+                            <form method="POST" action="{{ Route::has('logout') ? route('logout') : '#' }}">
+                                @csrf
+                                <button type="submit" class="w-full text-left">Sign out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 md:p-6 lg:p-8">
+            @yield('content')
+        </main>
+
+        <footer class="footer footer-center p-4 text-xs text-base-content/60 border-t border-base-300 bg-base-100">
+            <p>&copy; {{ date('Y') }} City General Services Office &middot; Cagayan de Oro City &middot; mEPROC</p>
+        </footer>
+    </div>
+
+    <div class="drawer-side z-30">
+        <label for="user-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+
+        <aside class="bg-base-100 border-r border-base-300 w-72 min-h-full flex flex-col">
+            <div class="px-5 py-5 border-b border-base-300">
+                <div class="flex items-center gap-3">
+                    <div class="bg-secondary text-secondary-content rounded-lg w-10 h-10 grid place-items-center font-bold">CG</div>
+                    <div class="leading-tight">
+                        <p class="font-bold">mEPROC</p>
+                        <p class="text-xs text-base-content/60">End User Portal</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3">
+                <ul class="menu w-full gap-0.5">
+                    @foreach ($nav as $group => $items)
+                        <li class="menu-title mt-3 first:mt-0">{{ $group }}</li>
+                        @foreach ($items as [$label, $routeName, $icon])
+                            <li>
+                                <a href="{{ Route::has($routeName) ? route($routeName) : '#' }}" @class(['menu-active' => request()->routeIs($routeName)])>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/></svg>
+                                    {{ $label }}
+                                </a>
+                            </li>
+                        @endforeach
+                    @endforeach
+                </ul>
+            </nav>
+
+            <div class="p-4 border-t border-base-300 text-xs text-base-content/60">
+                Need help? Contact CGSO Procurement.
+            </div>
+        </aside>
+    </div>
+</div>
+
+</body>
+</html>
